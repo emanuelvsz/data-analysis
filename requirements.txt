@@ -1,0 +1,27 @@
+# Manipulação e Processamento de Dados
+pandas>=2.0.0
+numpy>=1.24.0
+
+# Visualização de Dados (Análise Exploratória)
+matplotlib>=3.7.0
+seaborn>=0.12.0
+plotly>=5.13.0
+
+# Machine Learning e Modelagem
+scikit-learn>=1.2.0
+xgboost>=1.7.0
+
+# Persistência de Modelos
+joblib>=1.2.0
+
+# Testes Unitários e Qualidade de Código
+pytest>=7.3.0
+
+# Download de Datasets (Kaggle)
+kagglehub>=0.3.0
+
+# Notebook EDA (opcional)
+jupyter>=1.0.0
+
+# Geração de apresentação (opcional)
+python-pptx>=0.6.21

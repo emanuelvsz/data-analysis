@@ -1,0 +1,33 @@
+# Ambientes Virtuais
+.venv/
+venv/
+env/
+ENV/
+
+# Cache do Python e Compilados
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Dados e Modelos Pesados (Ignorar conteúdo, manter as pastas via .gitkeep)
+data/raw/*
+data/processed/*
+data/external/*
+!data/**/.gitkeep
+models_saved/*
+!models_saved/.gitkeep
+metrics/*
+!metrics/.gitkeep
+
+# Configurações de IDEs e Sistema Operacional
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Figuras geradas pelo notebook EDA (regeneráveis)
+notebooks/figures/*.png
+notebooks/figures/*.html
+!notebooks/figures/.gitkeep
