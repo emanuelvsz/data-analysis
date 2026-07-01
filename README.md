@@ -52,6 +52,28 @@ Implementação: `src/features/engineering.py`
 - **Persistência & Testes:** `joblib`, `pytest`
 - **Download de dados:** `kagglehub`
 
+## 🔄 Como o Projeto Funciona
+
+O pipeline é executado pelo `main.py` em **4 fases modulares**:
+
+```
+Kaggle/CSV  →  [1] Ingestão  →  [2] Pré-processamento  →  [3] Modelagem  →  [4] Avaliação
+                  load_data        preprocess + features      train_model       evaluate + plots
+```
+
+| Fase | Módulo | O que faz |
+|------|--------|-----------|
+| **1** | `src/ingestion/` | Download Kaggle, normalização, filtro de preços/anos |
+| **2** | `src/preprocessing/` + `src/features/` | Imputação, `car_age`, One-Hot, split 80/20, StandardScaler |
+| **3** | `src/models/` | RandomForestRegressor (100 árvores) → salva `.pkl` |
+| **4** | `src/evaluation/` | MAE, MSE, RMSE, R² + gráficos predito vs. real e importância |
+
+**Algoritmo:** `RandomForestRegressor` (`n_estimators=100`, `random_state=42`)  
+**Validação:** Hold-out 80/20 — 297.324 treino / 74.331 teste  
+**Reprodutibilidade:** `random_state=42` em split e modelo
+
+> Guia completo para apresentação: [`docs/GUIA_APRESENTACAO.md`](docs/GUIA_APRESENTACAO.md)
+
 ## ⚙️ Como Executar o Projeto
 
 > **Importante:** todos os comandos abaixo devem ser executados **com o ambiente virtual ativo** (`(.venv)` no prompt). Sem isso, o Linux usa o `python3` do sistema e os pacotes não serão encontrados.
@@ -59,7 +81,7 @@ Implementação: `src/features/engineering.py`
 1. **Clonar o Repositório e Entrar na Pasta:**
 
    ```bash
-   git clone https://github.com/seu-usuario/data-analysis.git
+   git clone https://github.com/emanuelvsz/data-analysis.git
    cd data-analysis
    ```
 
@@ -114,8 +136,9 @@ Implementação: `src/features/engineering.py`
    ```
 
    Arquivos gerados:
-   - `docs/apresentacao_seminario.pptx` — slides visuais para o seminário (13 slides)
-   - `docs/ROTEIRO_SEMINARIO.md` — roteiro de fala com tempo, transições e perguntas da banca
+   - `docs/apresentacao_seminario.pptx` — slides para o seminário
+   - `docs/GUIA_APRESENTACAO.md` — guia completo: execução, explicação e respostas ao Arquivo de Requisitos
+   - `docs/ROTEIRO_SEMINARIO.md` — roteiro de fala resumido
 
 ### Atalho — executar tudo em sequência
 
@@ -152,15 +175,34 @@ Artefatos gerados:
 - Gráficos de avaliação: `metrics/figures/predicted_vs_actual.png`, `metrics/figures/feature_importance.png`
 - EDA: `notebooks/01_eda_used_cars.ipynb`
 - Apresentação: `docs/apresentacao_seminario.pptx`
+- Guia de apresentação: `docs/GUIA_APRESENTACAO.md`
 - Roteiro do seminário: `docs/ROTEIRO_SEMINARIO.md`
 
-## 🚀 Publicar no GitHub
+## ✅ Conformidade com o Arquivo de Requisitos
 
-```bash
-# Crie o repositório em github.com/new, depois:
-git remote add origin https://github.com/SEU-USUARIO/data-analysis.git
-git push -u origin main
-```
+| Seção PDF | Critério | Atendido? | Onde ver |
+|-----------|----------|-----------|----------|
+| §2 | Estrutura de pastas | ✅ | Árvore abaixo |
+| §3 | Python, venv, Git, README | ✅ | Este arquivo + GitHub |
+| §4.1 | Problema de regressão | ✅ | Seção "O Problema" |
+| §4.2 | Fonte, registros, variáveis | ✅ | Tabelas acima |
+| §4.3 | EDA | ✅ | `notebooks/01_eda_used_cars.ipynb` |
+| §4.4 | Pré-processamento | ✅ | `src/preprocessing/preprocess.py` |
+| §4.5 | Engenharia de features | ✅ | `src/features/engineering.py` |
+| §4.6 | Random Forest Regressor | ✅ | `src/models/train_model.py` |
+| §4.7 | Hold-out justificado | ✅ | Seção "Resultados" |
+| §4.8 | MAE, MSE, RMSE, R² | ✅ | `metrics/results.json` |
+| §5 | Código modular + docstrings | ✅ | `src/` |
+| §6 | Testes pytest (5) | ✅ | `tests/test_pipeline.py` |
+| §7 | Modelo + métricas persistidos | ✅ | `models_saved/`, `metrics/` |
+| §8 | Gráficos + interpretação | ✅ | `metrics/figures/`, README |
+| §10 | README, dataset, PPTX | ✅ | Repositório + `docs/` |
+| §11 | Referências ABNT | ✅ | Final deste arquivo |
+| §13 | Considerações éticas | ✅ | Seção dedicada |
+
+## 🚀 Repositório
+
+https://github.com/emanuelvsz/data-analysis
 
 ## 📁 Estrutura do Projeto
 
@@ -187,10 +229,10 @@ data-analysis/
 
 | Fase | Responsável | Módulo |
 |------|-------------|--------|
-| 1 | Aluno 1 | Ingestão de Dados |
-| 2 | Aluno 2 | Pré-processamento |
-| 3 | Aluno 3 | Modelagem |
-| 4 | Aluno 4 | Avaliação e Testes |
+| 1 | Levid Lima | Ingestão de Dados |
+| 2 | Carlos Eduardo | Pré-processamento |
+| 3 | Emanuel Vilela | Modelagem |
+| 4 | Alice Julia | Avaliação e Testes |
 
 ## ⚖️ Considerações Éticas
 
@@ -199,7 +241,7 @@ data-analysis/
 - A estimativa é auxiliar e não substitui avaliação profissional de veículos.
 - Recomenda-se transparência sobre a margem de erro (~US$ 2.584 em média) ao usar o sistema.
 
-## 📚 Referências (ABNT)
+## 📚 Referências
 
 REESE, Austin. **Craigslist Cars and Trucks Dataset**. Kaggle, 2019. Disponível em: https://www.kaggle.com/datasets/austinreese/craigslist-carstrucks-data. Acesso em: 21 jun. 2025.
 
