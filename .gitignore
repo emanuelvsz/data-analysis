@@ -26,6 +26,7 @@ metrics/figures/*.png
 # Configurações de IDEs e Sistema Operacional
 .vscode/
 .idea/
+.cursor/
 .DS_Store
 Thumbs.db
 
