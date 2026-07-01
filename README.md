@@ -28,6 +28,21 @@ O objetivo é resolver um problema de **Regressão**. Utilizando a base de dados
 
 > Colunas originais `manufacturer` e `odometer` são renomeadas para `brand` e `mileage` na ingestão.
 
+### Engenharia de Features (§4.5)
+
+| Feature | Origem | Justificativa |
+|---------|--------|---------------|
+| `brand` | Original | Marca influencia valor de revenda e percepção de qualidade |
+| `year` | Original | Reflete geração do modelo e avanço tecnológico |
+| `mileage` | Original | Indica desgaste e uso acumulado |
+| `car_age` | **Derivada** (`2024 − year`) | Captura depreciação temporal |
+| `fuel` | Original | Afeta custo de manutenção e demanda regional |
+| `transmission` | Original | Perfil de compradores (automática vs. manual) |
+| `condition` | Original | Estado declarado impacta preço pedido |
+| `type` | Original | Segmento de carroceria define faixa de preço |
+
+Implementação: `src/features/engineering.py`
+
 ## 🛠️ Tecnologias e Bibliotecas Utilizadas
 
 - **Linguagem:** Python 3.10+
@@ -39,6 +54,8 @@ O objetivo é resolver um problema de **Regressão**. Utilizando a base de dados
 
 ## ⚙️ Como Executar o Projeto
 
+> **Importante:** todos os comandos abaixo devem ser executados **com o ambiente virtual ativo** (`(.venv)` no prompt). Sem isso, o Linux usa o `python3` do sistema e os pacotes não serão encontrados.
+
 1. **Clonar o Repositório e Entrar na Pasta:**
 
    ```bash
@@ -49,8 +66,8 @@ O objetivo é resolver um problema de **Regressão**. Utilizando a base de dados
 2. **Criar e Ativar o Ambiente Virtual:**
 
    ```bash
-   python -m venv .venv
-   source .venv/bin/activate        # Linux/Mac
+   python3 -m venv .venv
+   source .venv/bin/activate        # Linux/Mac — prompt deve mostrar (.venv)
    .venv\Scripts\activate           # Windows
    ```
 
@@ -60,13 +77,15 @@ O objetivo é resolver um problema de **Regressão**. Utilizando a base de dados
    pip install -r requirements.txt
    ```
 
-4. **Baixar o Dataset do Kaggle:**
+   Isso instala todas as bibliotecas necessárias, incluindo `jupyter`, `python-pptx` e `kagglehub`.
+
+4. **Baixar o Dataset do Kaggle** *(pule se `data/raw/used_cars.csv` já existir)*:
 
    ```bash
    python -m src.ingestion.load_data --download
    ```
 
-5. **Executar o Pipeline Completo:**
+5. **Executar o Pipeline Completo** *(~1–3 min com dataset completo)*:
 
    ```bash
    python main.py
@@ -75,9 +94,10 @@ O objetivo é resolver um problema de **Regressão**. Utilizando a base de dados
 6. **Análise Exploratória (Notebook):**
 
    ```bash
-   pip install jupyter
    jupyter notebook notebooks/01_eda_used_cars.ipynb
    ```
+
+   No navegador: **Cell → Run All**. Figuras são salvas em `notebooks/figures/`.
 
 7. **Rodar os Testes:**
 
@@ -85,12 +105,30 @@ O objetivo é resolver um problema de **Regressão**. Utilizando a base de dados
    pytest tests/ -v
    ```
 
+   Resultado esperado: `5 passed`.
+
 8. **Gerar Apresentação:**
 
    ```bash
-   pip install python-pptx
    python scripts/generate_presentation.py
    ```
+
+   Arquivos gerados:
+   - `docs/apresentacao_seminario.pptx` — slides visuais para o seminário (13 slides)
+   - `docs/ROTEIRO_SEMINARIO.md` — roteiro de fala com tempo, transições e perguntas da banca
+
+### Atalho — executar tudo em sequência
+
+```bash
+cd data-analysis
+source .venv/bin/activate
+pip install -r requirements.txt
+python -m src.ingestion.load_data --download   # opcional se CSV já existir
+python main.py
+pytest tests/ -v
+python scripts/generate_presentation.py
+jupyter notebook notebooks/01_eda_used_cars.ipynb
+```
 
 ## 📈 Resultados Obtidos
 
@@ -98,7 +136,7 @@ Métricas no conjunto de teste (74.331 amostras, hold-out 20%):
 
 | Métrica | Valor | Interpretação |
 |---------|-------|---------------|
-| **MAE** | 2.583,86 | Erro médio de ~US$ 2.584 por veículo |
+| **MAE** | 2.584,73 | Erro médio de ~US$ 2.585 por veículo |
 | **MSE** | 37.093.115,63 | Penaliza erros grandes ao quadrado |
 | **RMSE** | 6.090,41 | Desvio típico das predições em USD |
 | **R²** | 0,8313 | O modelo explica ~83% da variação de preço |
@@ -110,8 +148,19 @@ Métricas no conjunto de teste (74.331 amostras, hold-out 20%):
 Artefatos gerados:
 - Modelo: `models_saved/random_forest_car_model.pkl`
 - Métricas: `metrics/results.json`
+- Dados processados: `data/processed/used_cars_processed.csv`
+- Gráficos de avaliação: `metrics/figures/predicted_vs_actual.png`, `metrics/figures/feature_importance.png`
 - EDA: `notebooks/01_eda_used_cars.ipynb`
-- Apresentação: `docs/apresentacao.pptx`
+- Apresentação: `docs/apresentacao_seminario.pptx`
+- Roteiro do seminário: `docs/ROTEIRO_SEMINARIO.md`
+
+## 🚀 Publicar no GitHub
+
+```bash
+# Crie o repositório em github.com/new, depois:
+git remote add origin https://github.com/SEU-USUARIO/data-analysis.git
+git push -u origin main
+```
 
 ## 📁 Estrutura do Projeto
 
@@ -122,8 +171,10 @@ data-analysis/
 ├── src/
 │   ├── ingestion/         # Fase 1: Carregamento + download Kaggle
 │   ├── preprocessing/     # Fase 2: Limpeza, encoding, scaling
+│   ├── features/          # Engenharia de features (car_age)
 │   ├── models/            # Fase 3: Treinamento Random Forest
-│   └── evaluation/        # Fase 4: Métricas de regressão
+│   ├── evaluation/        # Fase 4: Métricas de regressão
+│   └── utils/             # Configurações e utilitários de I/O
 ├── tests/                 # Testes unitários (pytest)
 ├── metrics/               # Resultados JSON
 ├── models_saved/          # Modelos .pkl

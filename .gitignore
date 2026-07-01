@@ -20,6 +20,8 @@ models_saved/*
 !models_saved/.gitkeep
 metrics/*
 !metrics/.gitkeep
+!metrics/figures/.gitkeep
+metrics/figures/*.png
 
 # Configurações de IDEs e Sistema Operacional
 .vscode/
